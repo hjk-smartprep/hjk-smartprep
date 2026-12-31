@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HJK PrepGrid — Samacheer 1st–12th Hub</title>
+  <style>
+    :root {
+      --bg: #05060a;
+      --glass: rgba(255, 255, 255, 0.06);
+      --glass-hover: rgba(255, 255, 255, 0.12);
+      --border-top: rgba(255, 255, 255, 0.30);
+      --border: rgba(255, 255, 255, 0.13);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent-1: #f5c542;
+      --accent-2: #38bdf8;
+      --accent-3: #8b5cf6;
+      --op-red: #eb0028;
+      --ok: #22c55e;
+      --bad: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+      display: flex; flex-direction: column; overflow-x: hidden; position: relative;
+    }
+
+    .ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.4;
+      animation: float 14s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 430px; height: 430px; top: -110px; left: -90px; background: radial-gradient(circle, var(--accent-2), transparent 70%); }
+    .orb-2 { width: 470px; height: 470px; top: 120px; right: -120px; background: radial-gradient(circle, var(--accent-3), transparent 70%); animation-delay: -5s; }
+    .orb-3 { width: 400px; height: 400px; bottom: -120px; left: 30%; background: radial-gradient(circle, var(--accent-1), transparent 70%); opacity: 0.28; animation-delay: -9s; }
+    @keyframes float { from { transform: translate(0, 0) scale(1); } to { transform: translate(26px, 20px) scale(1.06); } }
+
+    .wrap { width: min(1140px, 92vw); margin: 0 auto; position: relative; z-index: 1; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      background: rgba(8, 10, 18, 0.80); border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .logo-frame {
+      width: 48px; height: 48px; border-radius: 50%; position: relative;
+      display: grid; place-items: center; overflow: hidden;
+      border: 1.5px solid var(--accent-1);
+      background: radial-gradient(circle at 30% 25%, rgba(245,197,66,0.28), rgba(7,9,15,0.96));
+      box-shadow: 0 0 22px rgba(245, 197, 66, 0.28);
+    }
+    .logo-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; }
+    .logo-fallback { z-index: 1; display: flex; flex-direction: column; align-items: center; line-height: 1; color: var(--accent-1); font-weight: 900; }
+    .logo-fallback .h-let { font-size: 22px; }
+    .logo-fallback .h-sub { font-size: 6.5px; letter-spacing: 0.4px; margin-top: 1px; }
+    .brand-name { font-size: 18px; font-weight: 800; }
+    .brand-name span { background: linear-gradient(90deg, var(--accent-1), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .medium-switch {
+      display: inline-flex; padding: 3px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border);
+    }
+    .med-btn {
+      cursor: pointer; border: 0; background: transparent; color: var(--muted);
+      padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; transition: all 0.2s ease;
+    }
+    .med-btn.active { background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); color: #05060a; }
+
+    .glass-btn {
+      cursor: pointer; border-radius: 999px; padding: 8px 14px;
+      border: 1px solid var(--border); border-top-color: var(--border-top);
+      background: var(--glass); color: var(--text); font-size: 12.5px; font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .glass-btn:hover { background: var(--glass-hover); transform: translateY(-1px); }
+    .primary-btn {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #05060a; border: 0; font-weight: 800;
+    }
+
+    main { flex: 1; padding: 28px 0 48px; }
+
+    .about-banner {
+      background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.025));
+      border: 1px solid var(--border); border-top-color: var(--border-top);
+      backdrop-filter: blur(24px); border-radius: 22px; padding: 22px; margin-bottom: 22px;
+    }
+    .about-banner h1 { font-size: clamp(22px, 3.6vw, 34px); font-weight: 800; letter-spacing: -0.02em; }
+    .about-banner p { color: #cbd5e1; margin-top: 8px; font-size: 14.5px; line-height: 1.65; }
+    .feature-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .f-pill { font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,0.07); border: 1px solid var(--border); }
+
+    .search-shell {
+      padding: 2px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2), var(--accent-3));
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55); overflow: hidden;
+    }
+    .search-box {
+      display: flex; align-items: center; gap: 8px;
+      padding: 6px 8px 6px 16px; border-radius: 999px;
+      background: rgba(10, 13, 22, 0.90); backdrop-filter: blur(28px); min-width: 0;
+    }
+    .search-icon { color: var(--accent-1); font-size: 16px; flex: 0 0 auto; }
+    .search-box input {
+      flex: 1 1 auto; min-width: 0; width: 100%;
+      background: transparent; border: 0; outline: 0; color: var(--text); font-size: 15px; padding: 6px 2px;
+    }
+    .mic-btn {
+      cursor: pointer; width: 40px; height: 40px; border-radius: 50%; flex: 0 0 auto;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: linear-gradient(135deg, var(--accent-2), var(--accent-3));
+      color: #fff; font-size: 16px; display: grid; place-items: center;
+      transition: all 0.2s ease;
+    }
+    .mic-btn.listening { background: var(--op-red); box-shadow: 0 0 22px rgba(235, 0, 40, 0.75); }
+    .status-note { margin-top: 8px; font-size: 12.5px; color: var(--accent-1); min-height: 18px; }
+
+    .classes { display: flex; gap: 9px; overflow-x: auto; padding: 14px 2px 8px; scrollbar-width: none; }
+    .classes::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; cursor: pointer; padding: 9px 16px; border-radius: 999px;
+      background: var(--glass); border: 1px solid var(--border); border-top-color: var(--border-top);
+      color: #cbd5e1; font-size: 13px; font-weight: 600; transition: all 0.2s ease;
+    }
+    .chip.active { background: linear-gradient(135deg, var(--accent-1), #ffffff); color: #05060a; font-weight: 800; }
+
+    .section-head { margin: 22px 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .section-head h2 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .accent-bar { width: 4px; height: 18px; border-radius: 4px; background: linear-gradient(180deg, var(--accent-1), var(--accent-2)); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .card {
+      background: linear-gradient(155deg, rgba(255,255,255,0.09), rgba(255,255,255,0.025));
+      border: 1px solid var(--border); border-top-color: var(--border-top);
+      backdrop-filter: blur(22px); border-radius: 20px; padding: 18px; cursor: pointer; transition: all 0.22s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--accent-2); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .sub-badge { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 8px; background: rgba(255,255,255,0.1); color: var(--accent-1); }
+    .card strong { font-size: 16px; display: block; }
+    .card small { color: var(--muted); display: block; margin-top: 6px; font-size: 12.5px; }
+
+    .drawer {
+      margin-top: 24px; display: none;
+      background: rgba(12, 16, 28, 0.94); border: 1px solid var(--accent-2);
+      backdrop-filter: blur(28px); border-radius: 24px; padding: 22px;
+    }
+    .drawer.open { display: block; }
+    .types { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 11px; margin-top: 14px; }
+    .action-btn {
+      cursor: pointer; padding: 13px 15px; border-radius: 15px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text);
+      font-size: 13.5px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; text-decoration: none;
+    }
+    .action-btn:hover { background: rgba(255,255,255,0.14); border-color: var(--accent-1); }
+
+    .bottom-line {
+      margin-top: 38px; padding: 16px 18px; border-radius: 18px;
+      background: var(--glass); border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    }
+    .line-link {
+      font-size: 12.5px; padding: 5px 11px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #e2e8f0; cursor: pointer;
+    }
+    .line-link.active { background: var(--accent-1); color: #05060a; font-weight: 800; }
+
+    /* Coach Mark / Spotlight Tooltip Tutorial */
+    .tour-layer {
+      position: fixed; inset: 0; z-index: 9990; display: none;
+      background: rgba(0, 0, 0, 0.58);
+    }
+    .tour-layer.active { display: block; }
+    .tour-spotlight {
+      position: fixed; z-index: 9991; border-radius: 18px;
+      border: 2px solid var(--accent-1);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.62), 0 0 28px rgba(245, 197, 66, 0.55);
+      pointer-events: none; transition: all 0.25s ease;
+    }
+    .tour-tooltip {
+      position: fixed; z-index: 9992; width: min(340px, 90vw);
+      background: rgba(13, 17, 29, 0.96);
+      border: 1px solid var(--accent-1);
+      border-radius: 18px; padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      transition: all 0.25s ease;
+    }
+    .tour-arrow {
+      position: absolute; width: 14px; height: 14px;
+      background: rgba(13, 17, 29, 0.96);
+      border-left: 1px solid var(--accent-1);
+      border-top: 1px solid var(--accent-1);
+      transform: rotate(45deg);
+    }
+    .tour-arrow.top { top: -8px; left: 28px; }
+    .tour-arrow.bottom { bottom: -8px; left: 28px; transform: rotate(225deg); }
+    .tour-meta { font-size: 11.5px; color: var(--accent-1); font-weight: 800; letter-spacing: 0.4px; }
+    .tour-msg { margin-top: 6px; font-size: 14px; line-height: 1.5; color: #f8fafc; }
+    .tour-actions { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    /* Quiz Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 9999; display: none;
+      align-items: center; justify-content: center;
+      background: rgba(0, 0, 0, 0.80); backdrop-filter: blur(10px); padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(560px, 100%); max-height: 88vh; overflow-y: auto;
+      background: #0d111d; border: 1px solid var(--accent-1); border-radius: 22px; padding: 22px;
+    }
+    .opt-btn { width: 100%; text-align: left; cursor: pointer; padding: 12px 14px; margin-top: 8px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: #fff; font-size: 14px; }
+    .opt-btn.correct { border-color: var(--ok); background: rgba(34,197,94,0.2); }
+    .opt-btn.wrong { border-color: var(--bad); background: rgba(239,68,68,0.2); }
+
+    footer { position: relative; z-index: 1; border-top: 1px solid var(--border); background: rgba(5, 6, 10, 0.88); padding: 24px 0; color: var(--muted); font-size: 13px; }
+    .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    footer a { color: var(--accent-1); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="ambient">
+    <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+  </div>
+
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <div class="logo-frame">
+          <img src="logo.png" alt="HJK YouTube Channel Logo" onerror="this.remove();" />
+          <div class="logo-fallback"><span class="h-let">H</span><span class="h-sub">HJK</span></div>
+        </div>
+        <div class="brand-name">HJK <span>PrepGrid</span></div>
+      </div>
+
+      <div class="nav-actions">
+        <div id="mediumSwitch" class="medium-switch" role="group" aria-label="Medium Switcher">
+          <button type="button" class="med-btn active" data-medium="en">English Medium</button>
+          <button type="button" class="med-btn" data-medium="ta">தமிழ் மீடியம்</button>
+        </div>
+        <button type="button" class="glass-btn" data-action="open-tour">How to Use</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="about-banner">
+      <h1 id="heroTitle">1st to 12th One-Words, Quiz &amp; Question Papers</h1>
+      <p id="heroDesc">
+        Built for Tamil Nadu State Board (Samacheer Kalvi) students from Class 1 to 12 across all groups.
+        Includes Book-Back 1-Words, available Book Inside 1-Words quizzes, and released 1-Word Question Papers.
+      </p>
+      <div class="feature-row">
+        <span class="f-pill" id="pill1">Book-Back 1-Words</span>
+        <span class="f-pill" id="pill2">Inside 1-Words Quiz</span>
+        <span class="f-pill" id="pill3">1-Word Question Papers</span>
+        <span class="f-pill" id="pill4">Voice Search</span>
+      </div>
+    </section>
+
+    <div id="searchTourTarget" class="search-shell">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="search" placeholder="Search subject, chapter, one-word..." autocomplete="off" />
+        <button id="micBtn" class="mic-btn" type="button" aria-label="Voice search">🎤</button>
+      </div>
+    </div>
+    <div id="statusNote" class="status-note"></div>
+
+    <div id="classStrip" class="classes"></div>
+
+    <div class="section-head">
+      <h2><span class="accent-bar"></span><span id="gridTitle">12th Standard Subjects</span></h2>
+      <span id="countText" style="color:var(--accent-1);font-size:13px;font-weight:700;"></span>
+    </div>
+    <div id="subjectGrid" class="grid"></div>
+
+    <section id="drawer" class="drawer" aria-live="polite">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <div id="drawerTitle" style="font-size:19px;font-weight:800;"></div>
+          <div id="drawerSub" style="color:var(--muted);font-size:13px;margin-top:3px;"></div>
+        </div>
+        <button type="button" class="glass-btn" data-action="close-drawer">✕</button>
+      </div>
+      <div class="types">
+        <button type="button" class="action-btn" data-quiz="bookBack"><span id="lblBookBack">Book-Back 1-Words Quiz</span><span>→</span></button>
+        <button type="button" class="action-btn" data-quiz="inside"><span id="lblInside">Inside 1-Words Quiz</span><span>→</span></button>
+        <a id="linkPapers" class="action-btn" href="#papers"><span id="lblPapers">1-Word Question Papers</span><span>→</span></a>
+        <a id="linkBook" class="action-btn" href="#book"><span id="lblBook">Book / Notes Link</span><span>→</span></a>
+      </div>
+    </section>
+
+    <nav class="bottom-line" aria-label="Classes 1st to 12th">
+      <strong id="lblClassesLine" style="color:var(--accent-1);font-size:13px;">Classes (1st–12th):</strong>
+      <span id="bottomClassLine" style="display:flex;flex-wrap:wrap;gap:6px;"></span>
+    </nav>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <div>
+        <strong style="color:#fff;display:block;margin-bottom:6px;">Contact Us</strong>
+        <div>Owner: Jashwin (HJK YouTube Channel)</div>
+        <div>Email: <a href="mailto:hjkchannell@gmail.com">hjkchannell@gmail.com</a></div>
+        <div>YouTube: <a href="https://www.youtube.com/channel/UC8XMe4TjWAwdzMBVrYn0aqw" target="_blank" rel="noopener">HJK YouTube Channel</a></div>
+      </div>
+      <div>
+        <strong style="color:#fff;display:block;margin-bottom:6px;" id="footAboutTitle">About Portal</strong>
+        <div id="footAboutLine1">Samacheer Kalvi • 1st to 12th All Groups</div>
+        <div id="footAboutLine2">Book-Back • Inside Quiz • Question Papers</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Spotlight Coach-Mark Overlay -->
+  <div id="tourLayer" class="tour-layer" aria-hidden="true">
+    <div id="tourSpotlight" class="tour-spotlight"></div>
+    <div id="tourTooltip" class="tour-tooltip">
+      <div id="tourArrow" class="tour-arrow top"></div>
+      <div id="tourMeta" class="tour-meta">STEP 1 / 3</div>
+      <div id="tourMsg" class="tour-msg"></div>
+      <div class="tour-actions">
+        <button type="button" class="glass-btn" data-action="skip-tour">Skip</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="glass-btn" data-action="prev-tour">Back</button>
+          <button type="button" class="glass-btn primary-btn" data-action="next-tour">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Modal -->
+  <div id="quizModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <h3 id="quizTitle" style="font-size:18px;color:var(--accent-1);">Quiz</h3>
+        <button type="button" class="glass-btn" data-action="close-quiz">✕</button>
+      </div>
+      <div id="quizBody" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const THEMES = [
+        { a1: "#f5c542", a2: "#38bdf8", a3: "#8b5cf6" },
+        { a1: "#22d3ee", a2: "#3b82f6", a3: "#10b981" },
+        { a1: "#fb7185", a2: "#f59e0b", a3: "#a855f7" },
+        { a1: "#34d399", a2: "#06b6d4", a3: "#6366f1" }
+      ];
+      try {
+        const visitCount = Number(localStorage.getItem("hjk_visit_count") || "0") + 1;
+        localStorage.setItem("hjk_visit_count", String(visitCount));
+        const theme = THEMES[visitCount % THEMES.length];
+        document.documentElement.style.setProperty("--accent-1", theme.a1);
+        document.documentElement.style.setProperty("--accent-2", theme.a2);
+        document.documentElement.style.setProperty("--accent-3", theme.a3);
+      } catch (_) {}
+
+      const UI_TEXT = {
+        en: {
+          heroTitle: "1st to 12th One-Words, Quiz & Question Papers",
+          heroDesc: "Built for Tamil Nadu State Board (Samacheer Kalvi) students from Class 1 to 12 across all groups. Includes Book-Back 1-Words, available Book Inside 1-Words quizzes, and released 1-Word Question Papers.",
+          pill1: "Book-Back 1-Words", pill2: "Inside 1-Words Quiz", pill3: "1-Word Question Papers", pill4: "Voice Search",
+          placeholder: "Search subject, chapter, one-word...",
+          stdSuffix: "Standard Subjects",
+          classesLine: "Classes (1st–12th):",
+          bookBack: "Book-Back 1-Words Quiz", inside: "Inside 1-Words Quiz", papers: "1-Word Question Papers", book: "Book / Notes Link",
+          ready: "Quiz Ready", soon: "Coming Soon",
+          drawerReady: "Resources available for this medium:", drawerSoon: "Quizzes/papers for this medium will be added soon.",
+          footAboutTitle: "About Portal", footLine1: "Samacheer Kalvi • 1st to 12th All Groups", footLine2: "Book-Back • Inside Quiz • Question Papers",
+          noQuiz: "No questions added for this medium yet. You can plug in your HTML/JSON quiz data here.",
+          firefoxMic: "Firefox desktop does not support built-in Voice Search. Use Chrome or Edge, or type above.",
+          localMic: "Mic needs HTTPS or localhost (WampServer). If opened as file://, Chrome/Edge may block it.",
+          tour: [
+            { target: "#mediumSwitch", msg: "Switch between English Medium and தமிழ் மீடியம் here." },
+            { target: "#searchTourTarget", msg: "Type a subject or tap 🎤 inside the search bar to search by voice." },
+            { target: "#classStrip", msg: "Pick any class from 12th down to 1st, then tap a subject to open quizzes." }
+          ]
+        },
+        ta: {
+          heroTitle: "1 முதல் 12-ஆம் வகுப்பு One-Words, Quiz & Papers",
+          heroDesc: "தமிழ்நாடு சமச்சீர் கல்வி 1 முதல் 12-ஆம் வகுப்பு அனைத்துப் பாடங்கள் மற்றும் குழுக்களுக்கான தளம். Book-Back 1-Words, கிடைக்கும் பாடங்களுக்கு Inside 1-Words Quiz மற்றும் Question Papers இங்கே சேர்க்கப்படும்.",
+          pill1: "Book-Back 1-Words", pill2: "Inside 1-Words Quiz", pill3: "1-Word Question Papers", pill4: "குரல் தேடல்",
+          placeholder: "பாடம், அத்தியாயம், one-word தேடுங்கள்...",
+          stdSuffix: "ஆம் வகுப்பு பாடங்கள்",
+          classesLine: "வகுப்புகள் (1st–12th):",
+          bookBack: "Book-Back 1-Words Quiz", inside: "Inside 1-Words Quiz", papers: "1-Word Question Papers", book: "புத்தகம் / குறிப்புகள்",
+          ready: "Quiz தயார்", soon: "விரைவில்",
+          drawerReady: "இந்த மீடியத்திற்கான Quiz & Papers தயார்:", drawerSoon: "இந்த மீடியத்திற்கான Quiz/Papers விரைவில் சேர்க்கப்படும்.",
+          footAboutTitle: "தளத்தைப் பற்றி", footLine1: "சமச்சீர் கல்வி • 1 முதல் 12 வரை அனைத்துப் பிரிவுகள்", footLine2: "Book-Back • Inside Quiz • Question Papers",
+          noQuiz: "இந்த மீடியத்திற்கு இன்னும் கேள்விகள் சேர்க்கப்படவில்லை. உங்கள் HTML/JSON quiz தரவை இங்கே இணைக்கலாம்.",
+          firefoxMic: "Firefox-ல் உள்ளமைக்கப்பட்ட Voice Search இல்லை. Chrome/Edge பயன்படுத்தவும் அல்லது டைப் செய்யவும்.",
+          localMic: "Mic-க்கு HTTPS அல்லது localhost (WampServer) தேவை. file:// ஆகத் திறந்தால் சில பிரவுசர்கள் தடுக்கும்.",
+          tour: [
+            { target: "#mediumSwitch", msg: "English Medium மற்றும் தமிழ் மீடியம் இங்கே மாற்றலாம்." },
+            { target: "#searchTourTarget", msg: "பாடத்தை டைப் செய்யலாம் அல்லது 🎤 மைக் மூலம் குரலில் தேடலாம்." },
+            { target: "#classStrip", msg: "12th முதல் 1st வரை கிளாஸ் தேர்ந்தெடுத்து, பாடத்தைத் தொட்டு Quiz திறக்கலாம்." }
+          ]
+        }
+      };
+
+      const CLASSES_DESC = ["12th","11th","10th","9th","8th","7th","6th","5th","4th","3rd","2nd","1st"];
+      const CLASSES_ASC  = [...CLASSES_DESC].reverse();
+
+      const SUBJECTS_BY_MED = {
+        en: {
+          junior: ["Tamil","English","Mathematics","Science","Social Science"],
+          senior: ["Accountancy","Bio-Botany","Bio-Zoology","Biology","Business Maths","Chemistry","Commerce","Computer Applications","Computer Science","Economics","English","History","Physics","Statistics","Tamil"]
+        },
+        ta: {
+          junior: ["தமிழ்","ஆங்கிலம்","கணிதம்","அறிவியல்","சமூக அறிவியல்"],
+          senior: ["கணக்குப்பதிவியல்","தாவரவியல்","விலங்கியல்","உயிரியல்","வணிகக் கணிதம்","வேதியியல்","வணிகவியல்","கணினிப் பயன்பாடுகள்","கணினி அறிவியல்","பொருளாதாரம்","ஆங்கிலம்","வரலாறு","இயற்பியல்","புள்ளியியல்","தமிழ்"]
+        }
+      };
+
+      const QUIZ_REGISTRY = {
+        "en|12th|Computer Applications": {
+          bookBack: [{ q: "Which HTML tag creates a hyperlink?", opts: ["<a>", "<link>", "<href>", "<url>"], ans: 0 }],
+          inside: [{ q: "Default local web root folder in WampServer?", opts: ["www", "logs", "bin", "tmp"], ans: 0 }],
+          papers: "#papers", book: "#book"
+        },
+        "ta|12th|கணினிப் பயன்பாடுகள்": {
+          bookBack: [{ q: "HTML-ல் இணைப்பு உருவாக்கப் பயன்படும் tag எது?", opts: ["<a>", "<link>", "<href>", "<url>"], ans: 0 }],
+          inside: [{ q: "WampServer-ல் கோப்புகள் வைக்கும் முக்கிய ஃபோல்டர் எது?", opts: ["www", "logs", "bin", "tmp"], ans: 0 }],
+          papers: "#papers", book: "#book"
+        }
+      };
+
+      let medium = "en";
+      let activeClass = "12th";
+      let activeSubject = "";
+      let tourIndex = 0;
+
+      const searchInput = document.getElementById("searchInput");
+      const drawer = document.getElementById("drawer");
+      const quizModal = document.getElementById("quizModal");
+      const statusNote = document.getElementById("statusNote");
+      const tourLayer = document.getElementById("tourLayer");
+      const tourSpotlight = document.getElementById("tourSpotlight");
+      const tourTooltip = document.getElementById("tourTooltip");
+      const tourArrow = document.getElementById("tourArrow");
+
+      function positionTourStep() {
+        const steps = UI_TEXT[medium].tour;
+        const step = steps[tourIndex];
+        const el = document.querySelector(step.target);
+        if (!el) return;
+
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        const rect = el.getBoundingClientRect();
+        const pad = 6;
+        tourSpotlight.style.left = (rect.left - pad) + "px";
+        tourSpotlight.style.top = (rect.top - pad) + "px";
+        tourSpotlight.style.width = (rect.width + pad * 2) + "px";
+        tourSpotlight.style.height = (rect.height + pad * 2) + "px";
+
+        document.getElementById("tourMeta").textContent = `STEP ${tourIndex + 1} / ${steps.length}`;
+        document.getElementById("tourMsg").textContent = step.msg;
+
+        const tooltipW = Math.min(340, window.innerWidth * 0.9);
+        const left = Math.max(12, Math.min(rect.left, window.innerWidth - tooltipW - 12));
+        const spaceBelow = window.innerHeight - rect.bottom;
+
+        if (spaceBelow > 165) {
+          tourTooltip.style.top = (rect.bottom + 14) + "px";
+          tourTooltip.style.bottom = "auto";
+          tourArrow.className = "tour-arrow top";
+        } else {
+          tourTooltip.style.top = "auto";
+          tourTooltip.style.bottom = (window.innerHeight - rect.top + 14) + "px";
+          tourArrow.className = "tour-arrow bottom";
+        }
+        tourTooltip.style.left = left + "px";
+      }
+
+      function startTour() {
+        tourIndex = 0;
+        tourLayer.classList.add("active");
+        tourLayer.setAttribute("aria-hidden", "false");
+        setTimeout(positionTourStep, 80);
+      }
+      function stopTour() {
+        tourLayer.classList.remove("active");
+        tourLayer.setAttribute("aria-hidden", "true");
+      }
+
+      function renderClasses() {
+        const strip = document.getElementById("classStrip");
+        const bottom = document.getElementById("bottomClassLine");
+        strip.innerHTML = CLASSES_DESC.map(cls =>
+          `<button type="button" class="chip${cls === activeClass ? " active" : ""}" data-class="${cls}">${cls}</button>`
+        ).join("");
+        bottom.innerHTML = CLASSES_ASC.map(cls =>
+          `<button type="button" class="line-link${cls === activeClass ? " active" : ""}" data-class="${cls}">${cls}</button>`
+        ).join("");
+      }
+
+      function renderSubjects() {
+        const t = UI_TEXT[medium];
+        const q = searchInput.value.trim().toLowerCase();
+        const group = (activeClass === "12th" || activeClass === "11th") ? "senior" : "junior";
+        const list = SUBJECTS_BY_MED[medium][group].filter(s => s.toLowerCase().includes(q));
+        const grid = document.getElementById("subjectGrid");
+
+        grid.innerHTML = list.map(sub => {
+          const entry = QUIZ_REGISTRY[`${medium}|${activeClass}|${sub}`];
+          return `
+            <div class="card" data-subject="${encodeURIComponent(sub)}">
+              <div class="card-top">
+                <span class="sub-badge">${activeClass}</span>
+                <span style="font-size:11px;color:${entry ? "#4ade80" : "#94a3b8"};">${entry ? "● " + t.ready : "○ " + t.soon}</span>
+              </div>
+              <strong>${sub}</strong>
+              <small>Book-Back • Inside Quiz • Papers</small>
+            </div>
+          `;
+        }).join("");
+        document.getElementById("countText").textContent = `${list.length} (${medium.toUpperCase()})`;
+      }
+
+      function syncUI() {
+        const t = UI_TEXT[medium];
+        document.documentElement.lang = medium;
+        document.querySelectorAll(".med-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.medium === medium);
+        });
+        document.getElementById("heroTitle").textContent = t.heroTitle;
+        document.getElementById("heroDesc").textContent = t.heroDesc;
+        document.getElementById("pill1").textContent = t.pill1;
+        document.getElementById("pill2").textContent = t.pill2;
+        document.getElementById("pill3").textContent = t.pill3;
+        document.getElementById("pill4").textContent = t.pill4;
+        searchInput.placeholder = t.placeholder;
+        document.getElementById("gridTitle").textContent = `${activeClass} ${t.stdSuffix}`;
+        document.getElementById("lblClassesLine").textContent = t.classesLine;
+        document.getElementById("lblBookBack").textContent = t.bookBack;
+        document.getElementById("lblInside").textContent = t.inside;
+        document.getElementById("lblPapers").textContent = t.papers;
+        document.getElementById("lblBook").textContent = t.book;
+        document.getElementById("footAboutTitle").textContent = t.footAboutTitle;
+        document.getElementById("footAboutLine1").textContent = t.footLine1;
+        document.getElementById("footAboutLine2").textContent = t.footLine2;
+        renderClasses();
+        renderSubjects();
+        if (tourLayer.classList.contains("active")) positionTourStep();
+      }
+
+      function openQuiz(kind) {
+        const t = UI_TEXT[medium];
+        const entry = QUIZ_REGISTRY[`${medium}|${activeClass}|${activeSubject}`];
+        const questions = entry ? entry[kind] : null;
+        const body = document.getElementById("quizBody");
+        document.getElementById("quizTitle").textContent = `${activeClass} ${activeSubject}`;
+
+        if (!questions || !questions.length) {
+          body.innerHTML = `<p style="color:var(--muted);line-height:1.6;">${t.noQuiz}</p>`;
+          quizModal.classList.add("open"); quizModal.style.display = "flex";
+          return;
+        }
+        let idx = 0, score = 0;
+        function draw() {
+          if (idx >= questions.length) {
+            body.innerHTML = `<p style="font-size:17px;font-weight:700;">Score: ${score} / ${questions.length}</p>`;
+            return;
+          }
+          const item = questions[idx];
+          body.innerHTML = `<div style="font-size:15px;font-weight:600;margin-bottom:8px;">${idx + 1}. ${item.q}</div>` +
+            item.opts.map((opt, i) => `<button type="button" class="opt-btn" data-opt="${i}">${opt}</button>`).join("");
+          body.querySelectorAll(".opt-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const i = Number(btn.dataset.opt);
+              btn.classList.add(i === item.ans ? "correct" : "wrong");
+              if (i === item.ans) score++;
+              setTimeout(() => { idx++; draw(); }, 650);
+            });
+          });
+        }
+        draw();
+        quizModal.classList.add("open"); quizModal.style.display = "flex";
+      }
+
+      document.addEventListener("click", (e) => {
+        const medBtn = e.target.closest(".med-btn");
+        if (medBtn) { medium = medBtn.dataset.medium; drawer.classList.remove("open"); syncUI(); return; }
+
+        const clsBtn = e.target.closest("[data-class]");
+        if (clsBtn) {
+          activeClass = clsBtn.dataset.class;
+          drawer.classList.remove("open");
+          syncUI();
+          if (clsBtn.classList.contains("line-link")) window.scrollTo({ top: 180, behavior: "smooth" });
+          return;
+        }
+
+        const card = e.target.closest(".card[data-subject]");
+        if (card) {
+          const t = UI_TEXT[medium];
+          activeSubject = decodeURIComponent(card.dataset.subject);
+          const data = QUIZ_REGISTRY[`${medium}|${activeClass}|${activeSubject}`] || {};
+          document.getElementById("drawerTitle").textContent = `${activeClass} — ${activeSubject}`;
+          document.getElementById("drawerSub").textContent = data.bookBack ? t.drawerReady : t.drawerSoon;
+          document.getElementById("linkPapers").href = data.papers || "#papers";
+          document.getElementById("linkBook").href = data.book || "#book";
+          drawer.classList.add("open");
+          drawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          return;
+        }
+
+        const quizBtn = e.target.closest("[data-quiz]");
+        if (quizBtn) { openQuiz(quizBtn.dataset.quiz); return; }
+
+        const actionEl = e.target.closest("[data-action]");
+        if (actionEl) {
+          const act = actionEl.dataset.action;
+          const total = UI_TEXT[medium].tour.length;
+          if (act === "open-tour") startTour();
+          if (act === "skip-tour") stopTour();
+          if (act === "next-tour") {
+            if (tourIndex < total - 1) { tourIndex++; positionTourStep(); }
+            else stopTour();
+          }
+          if (act === "prev-tour") {
+            if (tourIndex > 0) { tourIndex--; positionTourStep(); }
+          }
+          if (act === "close-drawer") drawer.classList.remove("open");
+          if (act === "close-quiz") { quizModal.classList.remove("open"); quizModal.style.display = "none"; }
+          return;
+        }
+
+        if (e.target === quizModal) { quizModal.classList.remove("open"); quizModal.style.display = "none"; }
+      });
+
+      window.addEventListener("resize", () => {
+        if (tourLayer.classList.contains("active")) positionTourStep();
+      });
+
+      searchInput.addEventListener("input", renderSubjects);
+
+      const micBtn = document.getElementById("micBtn");
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const isFirefox = /firefox/i.test(navigator.userAgent);
+      const isLocalOrSecure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+
+      micBtn.addEventListener("click", () => {
+        const t = UI_TEXT[medium];
+        if (!SpeechRec || isFirefox) { statusNote.textContent = t.firefoxMic; return; }
+        if (!isLocalOrSecure) statusNote.textContent = t.localMic;
+        try {
+          const rec = new SpeechRec();
+          rec.lang = medium === "ta" ? "ta-IN" : "en-IN";
+          rec.interimResults = true;
+          micBtn.classList.add("listening");
+          statusNote.textContent = medium === "ta" ? "கேட்கிறது (தமிழ்)..." : "Listening (English)...";
+          rec.onresult = (ev) => {
+            searchInput.value = Array.from(ev.results).map(r => r[0].transcript).join(" ");
+            renderSubjects();
+          };
+          rec.onerror = (ev) => { micBtn.classList.remove("listening"); statusNote.textContent = `Mic error: ${ev.error || "permission denied"}`; };
+          rec.onend = () => { micBtn.classList.remove("listening"); statusNote.textContent = ""; };
+          rec.start();
+        } catch (_) {
+          micBtn.classList.remove("listening");
+          statusNote.textContent = "Mic could not start. Check browser mic permission.";
+        }
+      });
+
+      syncUI();
+      setTimeout(startTour, 650);
+    })();
+  </script>
+</body>
+</html>
