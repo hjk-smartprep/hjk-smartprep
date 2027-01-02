@@ -13,7 +13,8 @@
     "physics_12_vol1_en", "physics_12_vol1_ta", "physics_12_vol2_en", "physics_12_vol2_ta",
     "history_12_en", "history_12_ta", "tamil_10", "english_12", "english_10",
     "zoology_12_en", "zoology_12_ta", "maths_10_en", "maths_10_ta",
-    "botany_12_en", "botany_12_ta"
+    "botany_12_en", "botany_12_ta",
+    "botany_pure_12_en", "botany_pure_12_ta", "english_11"
     // Add a name here (without .js) when the file exists, for example:
     // "science_10_en", "science_10_ta", "social_10_en", "social_10_ta",
     // "botany_pure_12_en", "botany_pure_12_ta", "pure_zoology_12_en", "pure_zoology_12_ta"
@@ -60,6 +61,9 @@
     add("12th", "Bio-Zoology", "விலங்கியல்", w.ZOOLOGY_12_EN, w.ZOOLOGY_12_TA);
     add("12th", "Botany", "தூய தாவரவியல்", w.PURE_BOTANY_12_EN, w.PURE_BOTANY_12_TA);
     add("12th", "Zoology", "தூய விலங்கியல்", w.PURE_ZOOLOGY_12_EN, w.PURE_ZOOLOGY_12_TA);
+
+    // 11th
+    add("11th", "English", "ஆங்கிலம்", w.ENGLISH_11, w.ENGLISH_11);
 
     // 10th
     add("10th", "English", "ஆங்கிலம்", w.ENGLISH_10, w.ENGLISH_10);
