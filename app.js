@@ -230,6 +230,45 @@ function startApp() {
     }).join("");
   }
 
+  // 10th Social Science and Science open into parts. A lesson's part comes from its title ("History 1: …").
+  // Science titles without that prefix are placed by lesson number.
+  const PARTS_10 = {
+    social: [
+      { en: "History", ta: "வரலாறு" }, { en: "Geography", ta: "புவியியல்" },
+      { en: "Civics", ta: "குடிமையியல்" }, { en: "Economics", ta: "பொருளியல்" }
+    ],
+    science: [
+      { en: "Physics", ta: "இயற்பியல்", from: 1, to: 6 }, { en: "Chemistry", ta: "வேதியியல்", from: 7, to: 11 },
+      { en: "Biology", ta: "உயிரியல்", from: 12, to: 22 }
+    ]
+  };
+  let activePart = null;
+  function parts10(sub) {
+    if (activeClass !== "10th") return null;
+    if (sub === "Social Science" || sub === "சமூக அறிவியல்") return PARTS_10.social;
+    if (sub === "Science" || sub === "அறிவியல்") return PARTS_10.science;
+    return null;
+  }
+  function inPart(ch, part) {
+    const titles = [ch.en, ch.ta].map(v => String(v || "").trim());
+    const named = p => titles.some(v => v.startsWith(p.en) || v.startsWith(p.ta));
+    if (named(part)) return true;
+    if (PARTS_10.science.some(named) || !part.from) return false;
+    return ch.num >= part.from && ch.num <= part.to;
+  }
+  const partChapters = (sub, part) => (getChaptersFor(medium, activeClass, sub) || []).filter(c => inPart(c, part));
+  function renderPartPicker(subjectName) {
+    const parts = parts10(subjectName);
+    if (!parts) return;
+    const picker = document.getElementById("bioPicker"), t = UI_TEXT[medium];
+    picker.style.display = "";
+    document.getElementById("quizTypes").style.display = activePart ? "" : "none";
+    picker.innerHTML = parts.map((part, i) => {
+      const ready = partChapters(subjectName, part).some(c => (c.bookBack && c.bookBack.length) || (c.inside && c.inside.length));
+      return `<button type="button" class="action-btn${part === activePart ? " active" : ""}" data-part="${i}"><span>${part[medium]}</span><span style="color:${ready ? "#4ade80" : "#94a3b8"};font-size:0.75rem;">${ready ? "● " + t.ready : "○ " + t.soon}</span></button>`;
+    }).join("");
+  }
+
   const VOLUMES = { "Mathematics": ["1–6", "7–12"], "Chemistry": ["1–7", "8–15"], "Physics": ["1–5", "6–11"] };
   const TA_NAMES = { "கணிதம்": "Mathematics", "வேதியியல்": "Chemistry", "இயற்பியல்": "Physics" };
   let mathVol = 0;
@@ -368,7 +407,11 @@ function startApp() {
     document.getElementById("drawerSub").textContent = hasAny ? t.drawerReady : t.drawerSoon;
     termBar.style.display = "none";
     lessonPanel.classList.remove("open");
+    activePart = null;
     renderBioPicker(subjectName);
+    renderPartPicker(subjectName);
+    const parts = parts10(subjectName);
+    if (parts) document.getElementById("drawerSub").textContent = (medium === "ta" ? "பிரிவைத் தேர்ந்தெடுக்கவும்: " : "Choose a part: ") + parts.map(p => p[medium]).join(", ");
     if (activeClass === "12th" && subjectName === BIO[medium].main) document.getElementById("drawerSub").textContent = medium === "ta" ? "பிரிவைத் தேர்ந்தெடுக்கவும்" : "Choose Bio-Botany or Bio-Zoology";
     drawer.classList.add("open");
   }
@@ -388,7 +431,7 @@ function startApp() {
     const t = UI_TEXT[medium];
     const junior1st = isPrimaryJunior(activeClass);
     const allChapters = getChaptersFor(medium, activeClass, activeSubject) || [];
-    const chapters = junior1st ? allChapters.filter(c => (c.term || 1) === activeTerm) : allChapters;
+    const chapters = junior1st ? allChapters.filter(c => (c.term || 1) === activeTerm) : activePart ? allChapters.filter(c => inPart(c, activePart)) : allChapters;
 
     const grid = document.getElementById("lessonGrid");
     const heading = document.getElementById("lessonPanelHeading");
@@ -400,7 +443,7 @@ function startApp() {
 
     const catTitle = kind === "inside" ? t.inside : t.bookBack;
     const termTag = junior1st ? ` • Term ${activeTerm}` : "";
-    heading.textContent = `${activeClass} ${activeSubject}${termTag} — ${catTitle} (${t.selectChapter})`;
+    heading.textContent = `${activeClass} ${activePart ? activePart[medium] : activeSubject}${termTag} — ${catTitle} (${t.selectChapter})`;
 
     if (!chapters.length) {
       hint.textContent = "";
@@ -412,15 +455,16 @@ function startApp() {
     hint.textContent = t.chapterHint;
     grid.classList.toggle("vol-mode", isMath12() && kind === "bookBack");
     if (isMath12() && kind === "bookBack") { grid.innerHTML = renderMath12(chapters, t); lessonPanel.classList.add("open"); return; }
-    grid.innerHTML = chapters.map(ch => {
+    grid.innerHTML = chapters.map((ch, pos) => {
+      const num = activePart ? pos + 1 : ch.num;
       const bank = ch[kind];
       const isReady = !!(bank && bank.length);
       const chPrefix = (medium === "ta" && isTamilSubjectName(activeSubject) && (ch.term || 1) === 3)
-        ? `பாடம் ${ch.num}`
-        : (contentLang === "ta" ? `பாடம் ${ch.num}` : `Lesson ${ch.num}`);
+        ? `பாடம் ${num}`
+        : (contentLang === "ta" ? `பாடம் ${num}` : `Lesson ${num}`);
       const titleText = (medium === "ta" && isTamilSubjectName(activeSubject) && (ch.term || 1) === 3)
         ? ch.ta
-        : ch[contentLang];
+        : activePart ? String(ch[contentLang]).replace(new RegExp(`^(${activePart.en}|${activePart.ta})[^:]*:\\s*`), "") : ch[contentLang];
       return `
         <button type="button" class="lesson-btn ${isReady ? "ready" : "soon"}" data-ch-i="${allChapters.indexOf(ch)}">
           <div class="lesson-top">
@@ -1366,6 +1410,16 @@ const botMicBtn = document.getElementById("botMicBtn");
     const bioBtn = e.target.closest("[data-bio]");
     if (bioBtn) {
       openSubjectDrawer(bioBtn.dataset.bio);
+      document.querySelectorAll("[data-quiz]").forEach(b => b.classList.toggle("active", b.dataset.quiz === "bookBack"));
+      renderLessonList("bookBack", activeTerm || 1);
+      lessonPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
+
+    const partBtn = e.target.closest("[data-part]");
+    if (partBtn) {
+      activePart = parts10(activeSubject)[Number(partBtn.dataset.part)];
+      renderPartPicker(activeSubject);
       document.querySelectorAll("[data-quiz]").forEach(b => b.classList.toggle("active", b.dataset.quiz === "bookBack"));
       renderLessonList("bookBack", activeTerm || 1);
       lessonPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
