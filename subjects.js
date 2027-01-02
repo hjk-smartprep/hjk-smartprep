@@ -14,9 +14,10 @@
     "history_12_en", "history_12_ta", "tamil_10", "english_12", "english_10",
     "zoology_12_en", "zoology_12_ta", "maths_10_en", "maths_10_ta",
     "botany_12_en", "botany_12_ta",
-    "botany_pure_12_en", "botany_pure_12_ta", "english_11"
+    "botany_pure_12_en", "botany_pure_12_ta", "english_11",
+    "tamil_11", "social_10_en", "social_10_ta"
     // Add a name here (without .js) when the file exists, for example:
-    // "science_10_en", "science_10_ta", "social_10_en", "social_10_ta",
+    // "science_10_en", "science_10_ta",
     // "botany_pure_12_en", "botany_pure_12_ta", "pure_zoology_12_en", "pure_zoology_12_ta"
   ].map(n => n + ".js");
 
@@ -63,6 +64,7 @@
     add("12th", "Zoology", "தூய விலங்கியல்", w.PURE_ZOOLOGY_12_EN, w.PURE_ZOOLOGY_12_TA);
 
     // 11th
+    add("11th", "Tamil", "தமிழ்", w.TAMIL_11, w.TAMIL_11);
     add("11th", "English", "ஆங்கிலம்", w.ENGLISH_11, w.ENGLISH_11);
 
     // 10th
