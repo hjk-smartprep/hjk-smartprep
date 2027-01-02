@@ -239,7 +239,8 @@ function startApp() {
     ],
     science: [
       { en: "Physics", ta: "இயற்பியல்", from: 1, to: 6 }, { en: "Chemistry", ta: "வேதியியல்", from: 7, to: 11 },
-      { en: "Biology", ta: "உயிரியல்", from: 12, to: 22 }
+      { en: "Biology", ta: "உயிரியல்", from: 12, to: 22 },
+      { en: "Visual Communication", ta: "காட்சித் தொடர்பு", from: 23, to: 23 }
     ]
   };
   let activePart = null;
